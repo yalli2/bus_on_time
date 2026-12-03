@@ -484,8 +484,8 @@ def main():
 
     apis = {r: cls() for r, cls in APIS.items()}
     if not any(a.key for a in apis.values()):
-        log("API 키가 없습니다. SEOUL_BUS_KEY / GG_BUS_KEY 환경변수(또는 GitHub Secrets)를 설정하세요.")
-        sys.exit(1)
+        log("API 키가 없어 수집을 건너뜁니다. SEOUL_BUS_KEY / GG_BUS_KEY 환경변수(또는 GitHub Secrets)를 설정하세요.")
+        return
 
     log("노선 준비 중…")
     ready = prepare_routes(cfg, apis)
