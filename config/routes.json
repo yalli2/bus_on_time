@@ -1,0 +1,12 @@
+{
+  "_설명": "수집할 노선 목록입니다. region은 seoul 또는 gyeonggi, name은 노선번호입니다. 경기 노선은 같은 번호가 여러 시·군에 있으므로 area(예: 고양, 수원)를 함께 적으세요. routeId를 알면 직접 적어도 됩니다. headway를 적으면 API 배차간격 대신 그 값을 계획 배차간격으로 씁니다(예: {\"peak\": 8, \"offpeak\": 12}).",
+  "poll_seconds": 180,
+  "service_hours": { "start": "04:30", "end": "01:00" },
+  "daily_limit": 1000,
+  "routes": [
+    { "region": "seoul", "name": "143" },
+    { "region": "seoul", "name": "472" },
+    { "region": "gyeonggi", "name": "M7106", "area": "고양" },
+    { "region": "gyeonggi", "name": "7770", "area": "수원" }
+  ]
+}

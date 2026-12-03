@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울·경기 버스 배차간격 실측</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F3F5F8; --card:#FFFFFF; --ink:#16202E; --ink2:#4A5568; --ink3:#8A94A6; --line:#E3E8EF; --soft:#F7F9FB;
+  --accent:#2357D9; --accent-soft:#E8EEFC;
+  --ok:#14915F; --short:#4C86E8; --bunch:#7A3FE0; --long:#E8891C; --gap:#D93B3F;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.top{background:#0F1A2B;color:#fff;padding:18px 24px 16px}
+.top-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#2E6BFF,#13B38A);display:grid;place-items:center;font-weight:800;font-size:18px}
+.logo h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.logo p{margin:0;font-size:13px;color:#9FB0C8}
+.top-right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill.live{background:#12392C;color:#4BE3A4}.pill.demo{background:#3A2C10;color:#FFC24B}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:#C5CEDB}
+.btn.dark{background:#22304A;border-color:#33445F;color:#fff}.btn.dark:hover{background:#2B3B59}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.demo-bar{background:#FFF6DF;border-bottom:1px solid #F3DFA7;color:#6B5000;font-size:13.5px;padding:9px 24px;text-align:center}
+.demo-bar b{color:#4A3700}
+.wrap{max-width:1440px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.side{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:13px 8px;font-weight:700;color:var(--ink3);cursor:pointer;border-bottom:2.5px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.side-body{padding:14px;overflow:auto;flex:1}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;white-space:nowrap;border:0;background:none;padding:6px 4px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.search{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A94A6' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") 11px center no-repeat;margin-bottom:10px}
+.search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.label{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.02em;margin:12px 2px 6px}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.ritem{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.ritem:hover{border-color:#BFCBE0;background:#FBFCFE}
+.ritem.on{border-color:var(--accent);background:var(--accent-soft)}
+.badge{flex:none;min-width:58px;padding:3px 8px;border-radius:7px;color:#fff;font-weight:800;font-size:14px;text-align:center;line-height:1.35}
+.badge.sm{min-width:auto;font-size:12px;padding:1px 6px;border-radius:5px}
+.rmeta{min-width:0}
+.rmeta .t{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta .s{font-size:12.5px;color:var(--ink3)}
+.stops{position:relative;margin-top:4px}
+.stop{position:relative;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 34px;border-radius:9px;cursor:pointer;width:100%;border:0;background:none;text-align:left}
+.stop::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:3px;background:var(--rc,#9AA7BC);opacity:.35}
+.stop::after{content:"";position:absolute;left:13px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;border:2.5px solid var(--rc,#9AA7BC)}
+.stop:hover{background:var(--soft)}
+.stop.on{background:var(--accent-soft)}
+.stop.on::after{background:var(--rc,#2357D9);transform:scale(1.25)}
+.stop .sq{font-size:11.5px;color:var(--ink3);width:24px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.stop .nm{font-size:13.5px;font-weight:600;flex:1;min-width:0}
+.stop .ars{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.turn{font-size:11px;color:#B25E00;background:#FFF1DE;border-radius:5px;padding:0 5px;margin-left:4px;font-weight:700}
+.sres{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:6px;background:#fff}
+.sres .n{font-weight:700}
+.sres .a{font-size:12px;color:var(--ink3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip:hover{border-color:#BFCBE0}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.empty{color:var(--ink3);font-size:13.5px;text-align:center;padding:24px 8px}
+
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.head{padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.head .big{font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head .sub{color:var(--ink2);font-size:13.5px;margin-top:2px}
+.datebox{margin-left:auto;display:flex;align-items:center;gap:6px}
+.datebox input{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.datebox .dow{font-weight:700;min-width:22px;text-align:center}
+.bar{padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid var(--line)}
+.bar .lbl{font-size:12.5px;font-weight:700;color:var(--ink3);margin-right:2px}
+.ovr{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.ovr input{width:64px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{padding:14px 16px}
+.kpi .k{font-size:12.5px;color:var(--ink3);font-weight:700}
+.kpi .v{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:2px}
+.kpi .d{font-size:12px;color:var(--ink2);margin-top:2px}
+.sec{padding:18px 20px}
+.sec-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-h h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.sec-h .hint{font-size:12.5px;color:var(--ink3)}
+.sec-h .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;height:auto}
+canvas{display:block;width:100%}
+.tip{position:fixed;pointer-events:none;background:#0F1A2B;color:#fff;font-size:12.5px;padding:8px 10px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:50;display:none;max-width:260px;line-height:1.45}
+.tip b{color:#9CC1FF}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:12px;color:var(--ink3);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft);position:sticky;top:0}
+td{padding:7px 10px;border-bottom:1px solid #EEF1F5;font-variant-numeric:tabular-nums}
+tr:hover td{background:#FAFBFD}
+tr.hl td{background:#EEF3FF}
+.tbl-wrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:11px}
+.st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.diff-p{color:var(--long)}.diff-m{color:var(--short)}
+.muted{color:var(--ink3)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.daytbl td,.daytbl th{white-space:nowrap;padding:7px 8px}
+.note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.daytbl td.click{cursor:pointer}
+.mini{height:8px;border-radius:4px;background:#EEF1F5;overflow:hidden;min-width:80px}
+.mini > span{display:block;height:100%;background:var(--ok)}
+.overlay{position:fixed;inset:0;background:rgba(10,16,28,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:60;overflow:auto}
+.overlay.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:780px;width:100%;padding:26px 28px;position:relative}
+.modal h2{margin:0 0 6px;font-size:21px}
+.modal h3{font-size:15.5px;margin:22px 0 6px}
+.modal ol{padding-left:20px;margin:6px 0}
+.modal li{margin:5px 0}
+.modal code,.code{background:#F1F4F8;border-radius:6px;padding:1px 6px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code{display:block;padding:12px 14px;white-space:pre;overflow:auto;margin:6px 0}
+.x{position:absolute;right:16px;top:14px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink3)}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}
+.calc label{font-size:12px;color:var(--ink3);font-weight:700;display:flex;flex-direction:column;gap:4px}
+.calc input{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.calc .out{grid-column:1/-1;font-size:14px}
+.loading{opacity:.55;pointer-events:none;transition:opacity .15s}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:920px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}.side-body{max-height:420px}.grid2{grid-template-columns:1fr}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}.top{padding:14px}.datebox{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">
+      <div class="logo-mark">⏱</div>
+      <div>
+        <h1>서울·경기 버스 배차간격 실측</h1>
+        <p>정류장별 실제 도착 시각과 계획 배차간격의 차이를 날짜별로 확인합니다</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="modePill" class="pill demo">● 데모</span>
+      <span id="updated" style="font-size:12.5px;color:#9FB0C8"></span>
+      <button class="btn dark sm" id="openGuide">실데이터 연결 방법</button>
+    </div>
+  </div>
+</header>
+<div id="demoBar" class="demo-bar" style="display:none">
+  <b>데모 모드</b> · 아직 수집된 데이터가 없어 <b>가상 시뮬레이션 데이터</b>로 화면을 보여 드립니다. 노선·정류장 이름도 예시입니다. 실제 운행 기록을 보려면 오른쪽 위 「실데이터 연결 방법」을 따라 수집기를 켜세요.
+</div>
+
+<div class="wrap">
+  <aside class="card side">
+    <div class="tabs">
+      <button id="tabRoute" class="on">노선으로 찾기</button>
+      <button id="tabStop">정류장으로 찾기</button>
+    </div>
+    <div class="side-body" id="sideRoute">
+      <div class="seg" id="regionSeg">
+        <button data-r="all" class="on">전체</button><button data-r="seoul">서울</button><button data-r="gyeonggi">경기</button>
+      </div>
+      <input class="search" id="routeQ" placeholder="노선번호·기점·종점 검색">
+      <div class="rlist" id="routeList"></div>
+      <div class="label" id="stopsLabel" style="display:none">정류장 선택</div>
+      <input class="search" id="stopQ" placeholder="정류장 이름 또는 번호" style="display:none">
+      <div class="stops" id="stopList"></div>
+    </div>
+    <div class="side-body" id="sideStop" style="display:none">
+      <input class="search" id="gStopQ" placeholder="정류장 이름 또는 정류장 번호(ARS)">
+      <div id="gStopRes"><div class="empty">정류장 이름을 입력하면, 수집 중인 노선 가운데 그 정류장을 지나는 노선을 보여 드립니다.</div></div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <section class="card">
+      <div class="head">
+        <div>
+          <div class="big" id="hTitle">노선과 정류장을 선택하세요</div>
+          <div class="sub" id="hSub"></div>
+        </div>
+        <div class="datebox">
+          <button class="btn sm" id="prevDay" title="이전 날짜">◀</button>
+          <input type="date" id="dateIn">
+          <span class="dow" id="dow"></span>
+          <button class="btn sm" id="nextDay" title="다음 날짜">▶</button>
+        </div>
+      </div>
+      <div class="bar">
+        <span class="lbl">시간대</span>
+        <div class="chips" id="winChips" style="margin:0"></div>
+        <div class="ovr" style="margin-left:auto">
+          계획 배차간격
+          <input type="number" min="1" max="120" id="ovrIn" placeholder="자동">분
+          <span class="muted" id="ovrNote"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="card sec">
+      <div class="sec-h">
+        <h2>실제 배차간격 vs 계획 배차간격</h2>
+        <span class="hint">막대 하나 = 이 정류장에 도착한 버스 1대, 높이 = 바로 앞 버스와의 간격</span>
+      </div>
+      <div class="legend" id="hwLegend"></div>
+      <div class="chart" id="hwChart"></div>
+    </section>
+
+    <section class="card sec">
+      <div class="sec-h">
+        <h2>운행 다이어그램</h2>
+        <span class="hint">선 하나 = 버스 1회 운행. 선이 가까이 붙으면 몰림, 벌어지면 공백입니다. 파란 가로줄이 선택한 정류장</span>
+      </div>
+      <div class="chart"><canvas id="marey" height="440"></canvas></div>
+    </section>
+
+    <section class="card sec">
+      <div class="sec-h">
+        <h2>도착 기록</h2>
+        <span class="hint" id="tblHint"></span>
+        <div class="right">
+          <div class="seg" id="stFilter" style="margin:0"></div>
+          <button class="btn sm" id="csvBtn">CSV 저장</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table id="arrTbl"></table></div>
+      <div class="note">도착 시각은 버스위치 API를 <span id="pollTxt">3분</span>마다 조회해 두 관측 사이를 보간한 <b>추정값</b>이며, 오차 범위(±)를 함께 적었습니다. 기점(1번 정류장)은 출발 시각입니다.</div>
+    </section>
+
+    <section class="card sec">
+      <div class="sec-h">
+        <h2>일자별 비교</h2>
+        <span class="hint">같은 노선·정류장·시간대를 날짜별로 비교합니다. 날짜를 누르면 그날로 이동합니다</span>
+      </div>
+      <div class="grid2">
+        <div class="chart" id="dayChart"></div>
+        <div class="tbl-wrap" style="max-height:340px"><table class="daytbl" id="dayTbl"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<div class="overlay" id="guide">
+  <div class="modal">
+    <button class="x" id="closeGuide">×</button>
+    <h2>실데이터 연결 방법</h2>
+    <p class="muted" style="margin:0">서울·경기 버스 API는 지난 운행 기록을 주지 않고 <b>지금 위치</b>만 알려 줍니다. 그래서 이 사이트는 수집기가 몇 분마다 버스 위치를 받아 두었다가, 정류장별 실제 도착 시각을 계산해 날짜별로 쌓는 방식으로 동작합니다. 수집을 시작한 날부터 기록이 생깁니다.</p>
+
+    <h3>1. 공공데이터포털 인증키 받기</h3>
+    <ol>
+      <li><a href="https://www.data.go.kr" target="_blank" rel="noopener">data.go.kr</a> 로그인 후 아래 API를 각각 <b>활용신청</b>합니다 (개발계정은 자동승인).</li>
+      <li>서울: <a href="https://www.data.go.kr/data/15000193/openapi.do" target="_blank" rel="noopener">서울특별시_노선정보조회 서비스</a>, <a href="https://www.data.go.kr/data/15000332/openapi.do" target="_blank" rel="noopener">서울특별시_버스위치정보조회 서비스</a></li>
+      <li>경기: <a href="https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B2%BD%EA%B8%B0%EB%8F%84_%EB%B2%84%EC%8A%A4%EB%85%B8%EC%84%A0" target="_blank" rel="noopener">경기도_버스노선 조회</a>, <a href="https://www.data.go.kr/tcs/dss/selectDataSetList.do?keyword=%EA%B2%BD%EA%B8%B0%EB%8F%84_%EB%B2%84%EC%8A%A4%EC%9C%84%EC%B9%98%EC%A0%95%EB%B3%B4" target="_blank" rel="noopener">경기도_버스위치정보 조회</a> (검색 결과에서 해당 API 선택)</li>
+      <li>마이페이지 → 개발계정에서 <b>일반 인증키</b>를 복사합니다 (서울·경기 같은 키여도 됩니다).</li>
+    </ol>
+
+    <h3>2. GitHub 저장소에 키 넣기</h3>
+    <ol>
+      <li>저장소 → Settings → Secrets and variables → Actions → <b>New repository secret</b></li>
+      <li><code>SEOUL_BUS_KEY</code> 와 <code>GG_BUS_KEY</code> 두 개를 만들고 인증키를 붙여 넣습니다.</li>
+    </ol>
+
+    <h3>3. 수집할 노선 정하기</h3>
+    <p style="margin:4px 0"><code>config/routes.json</code>의 <code>routes</code>에 노선을 적습니다. 경기 노선은 같은 번호가 여러 시·군에 있어 <code>area</code>를 함께 적으세요.</p>
+    <span class="code">{ "region": "seoul", "name": "143" },
+{ "region": "gyeonggi", "name": "M7106", "area": "고양" }</span>
+
+    <h3>4. 수집 켜기</h3>
+    <ol>
+      <li>Actions 탭 → 「버스 운행 수집」 → <b>Enable workflow</b> → <b>Run workflow</b>로 한 번 실행해 봅니다.</li>
+      <li>이후에는 30분마다 자동으로 이어서 수집하고, 결과를 <code>data/</code> 폴더에 저장합니다. 새벽 1시~4시 30분은 쉽니다.</li>
+      <li>Settings → Pages에서 main 브랜치를 배포하면 이 화면이 실데이터로 바뀝니다.</li>
+    </ol>
+
+    <h3>하루 호출 한도 계산</h3>
+    <p class="muted" style="margin:4px 0">개발계정은 API마다 하루 1,000회까지 쓸 수 있습니다. 조회 간격이 짧을수록 정확하지만 노선을 적게 담을 수 있습니다. 더 많은 노선이 필요하면 포털에서 운영계정(활용사례 등록)으로 한도를 늘리세요.</p>
+    <div class="calc">
+      <label>조회 간격(초)<input type="number" id="cPoll" value="180" min="30"></label>
+      <label>지역별 노선 수<input type="number" id="cN" value="2" min="1"></label>
+      <label>하루 수집 시간<input type="number" id="cH" value="20.5" step="0.5" min="1"></label>
+      <div class="out" id="cOut"></div>
+    </div>
+
+    <h3>정확도에 대하여</h3>
+    <p class="muted" style="margin:4px 0">도착 시각은 두 번의 위치 조회 사이를 나누어 추정하므로 대략 ±(조회 간격÷2) 정도의 오차가 있습니다. 수집기가 멈춘 시간에는 기록이 비어 「공백」처럼 보일 수 있습니다. 계획 배차간격은 서울은 노선정보의 배차간격(term), 경기는 첨두·비첨두 배차간격을 쓰며, 첨두는 07~09시·18~20시로 봅니다.</p>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ 기본 도구 ═══════════════ */
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
+const pad = n => String(n).padStart(2, '0');
+const DOW = ['일','월','화','수','목','금','토'];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtT(sec, withSec = true) {
+  if (sec == null) return '-';
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = Math.round(sec % 60);
+  const hh = h >= 24 ? '익일 ' + pad(h - 24) : pad(h);
+  return withSec ? `${hh}:${pad(m)}:${pad(s)}` : `${hh}:${pad(m)}`;
+}
+function fmtDur(sec, sign = false) {
+  if (sec == null || isNaN(sec)) return '-';
+  const neg = sec < 0; let a = Math.round(Math.abs(sec));
+  const m = Math.floor(a / 60), s = a % 60;
+  const body = m ? (s ? `${m}분 ${s}초` : `${m}분`) : `${s}초`;
+  return (sign ? (neg ? '−' : '+') : (neg ? '−' : '')) + body;
+}
+const fmtMin = sec => sec == null ? '-' : (sec / 60).toFixed(1);
+function serviceToday() { return new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10); }
+function addDays(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+function dowOf(d) { return DOW[new Date(d + 'T12:00:00Z').getUTCDay()]; }
+function quantile(arr, q) { if (!arr.length) return null; const a = [...arr].sort((x, y) => x - y); const i = (a.length - 1) * q, lo = Math.floor(i); return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo); }
+
+const STATUS = {
+  bunch: { name: '몰림', color: 'var(--bunch)', hex: '#7A3FE0', desc: '계획의 50% 미만' },
+  short: { name: '짧음', color: 'var(--short)', hex: '#4C86E8', desc: '50~80%' },
+  ok:    { name: '정상', color: 'var(--ok)',    hex: '#14915F', desc: '80~120% 또는 ±90초 이내' },
+  long:  { name: '김',   color: 'var(--long)',  hex: '#E8891C', desc: '120~150%' },
+  gap:   { name: '공백', color: 'var(--gap)',   hex: '#D93B3F', desc: '150% 초과' },
+};
+function classify(h, P) {
+  if (h == null || !P) return null;
+  if (Math.abs(h - P) <= 90) return 'ok';
+  const r = h / P;
+  return r < .5 ? 'bunch' : r < .8 ? 'short' : r <= 1.2 ? 'ok' : r <= 1.5 ? 'long' : 'gap';
+}
+function typeColor(t = '', name = '') {
+  t = String(t);
+  if (/급행|M/.test(t) || /^M/.test(name)) return '#0F9BB0';
+  if (/광역|직행|좌석|공항/.test(t)) return '#D93B3F';
+  if (/간선/.test(t)) return '#2357D9';
+  if (/순환/.test(t)) return '#E3A008';
+  if (/마을/.test(t)) return '#5DAA2E';
+  if (/지선|일반|시내/.test(t)) return '#22A05B';
+  return '#5B6B82';
+}
+const regionName = r => r === 'seoul' ? '서울' : r === 'gyeonggi' ? '경기' : r;
+function headwayText(hw) {
+  if (!hw) return '배차정보 없음';
+  if (hw.term) return `배차 ${hw.term}분`;
+  if (hw.peak || hw.offpeak) return `첨두 ${hw.peak ?? '-'}분 · 비첨두 ${hw.offpeak ?? '-'}분`;
+  return '배차정보 없음';
+}
+const PEAKS = [[7 * 3600, 9 * 3600], [18 * 3600, 20 * 3600]];
+const isPeak = t => { const x = t % 86400; return PEAKS.some(([a, b]) => x >= a && x < b); };
+function plannedSec(hw, t) {
+  if (S.override) return S.override * 60;
+  if (!hw) return null;
+  if (hw.term) return hw.term * 60;
+  const p = isPeak(t) ? (hw.peak ?? hw.offpeak) : (hw.offpeak ?? hw.peak);
+  return p ? p * 60 : null;
+}
+
+/* ═══════════════ 데모 데이터 (가상 시뮬레이션) ═══════════════ */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const DEMO_DEF = [
+  { region: 'seoul', routeId: 'DEMO101', name: '데모101', typeName: '간선', headway: { term: 8 }, runMin: 150, first: '04:30', last: '22:40', plate: '서울74사', fleet: 22,
+    out: ['데모공영차고지', '미아사거리역', '길음역', '성신여대입구역', '한성대입구역', '혜화역', '이화사거리', '종로5가', '종로3가', '종각', '광화문', '시청앞', '숭례문', '서울역버스환승센터', '숙대입구역', '삼각지역', '용산역', '이촌역', '동작역', '노량진역', '대방역', '데모회차지(보라매)'] },
+  { region: 'seoul', routeId: 'DEMO7012', name: '데모7012', typeName: '지선', headway: { term: 12 }, runMin: 95, first: '05:00', last: '23:00', plate: '서울70사', fleet: 11,
+    out: ['데모은평차고지', '구파발역', '연신내역', '불광역', '독바위역', '녹번역', '홍제역', '무악재역', '독립문역', '서대문역', '데모회차지(서울역)'] },
+  { region: 'gyeonggi', routeId: 'DEMO9100', name: 'M데모9', typeName: '광역급행형시내버스', area: '수원', headway: { peak: 10, offpeak: 20 }, runMin: 140, first: '05:20', last: '22:30', plate: '경기70아', fleet: 14,
+    out: ['데모수원차고지', '수원역', '수원시청역', '아주대학교', '광교중앙역', '광교중앙역(환승)', '판교역', '양재역', '강남역', '데모회차지(신논현역)'] },
+  { region: 'gyeonggi', routeId: 'DEMO33', name: '데모33', typeName: '일반형시내버스', area: '안양', headway: { peak: 12, offpeak: 18 }, runMin: 110, first: '05:10', last: '23:10', plate: '경기78바', fleet: 12,
+    out: ['데모안양차고지', '안양역', '안양1번가', '안양시청', '범계역', '평촌역', '평촌학원가', '인덕원역', '과천정부청사', '선바위역', '경마공원역', '데모회차지(사당역)'] },
+];
+function demoBuild() {
+  const today = serviceToday();
+  const dates = []; for (let i = 13; i >= 0; i--) dates.push(addDays(today, -i));
+  const routes = DEMO_DEF.map(d => {
+    const names = [...d.out, ...d.out.slice(0, -1).reverse()];
+    const r = mulberry32(hashStr(d.routeId));
+    const stops = names.map((nm, i) => ({
+      seq: i + 1, id: d.routeId + '-' + (i + 1), name: nm,
+      ars: d.region === 'seoul' ? pad(Math.floor(r() * 25) + 1) + String(Math.floor(r() * 900) + 100) : String(Math.floor(r() * 90000) + 10000),
+      turn: i === d.out.length - 1,
+    }));
+    return { key: `${d.region}:${d.routeId}`, region: d.region, routeId: d.routeId, name: d.name, typeName: d.typeName, area: d.area,
+      start: d.out[0], end: d.out[d.out.length - 1], headway: d.headway, stops, dates, firstTime: d.first, lastTime: d.last, _def: d };
+  });
+  return { generated: new Date().toISOString(), poll_seconds: 180, routes };
+}
+function demoSimulate(route, date) {
+  const d = route._def, rng = mulberry32(hashStr(route.key + date));
+  const N = route.stops.length;
+  const weekend = ['토', '일'].includes(dowOf(date));
+  const hm = s => { const [h, m] = s.split(':').map(Number); return h * 3600 + m * 60; };
+  const first = hm(d.first), last = hm(d.last);
+  const segBase = d.runMin * 60 / (N - 1);
+  const cong = t => { const x = t % 86400 / 3600; if (weekend) return x > 11 && x < 19 ? 1.2 : .9; if (x >= 7 && x < 9.5) return 1.5; if (x >= 17.5 && x < 20) return 1.55; if (x >= 9.5 && x < 17.5) return 1.15; return x < 6.5 || x > 22 ? .8 : 1; };
+  const dispatches = []; let t = first;
+  while (t <= last) {
+    const P = (d.headway.term ? d.headway.term : (isPeak(t) ? d.headway.peak : d.headway.offpeak)) * 60;
+    dispatches.push(t + gauss(rng) * .07 * P);
+    t += P * (weekend ? 1.25 : 1) * (rng() < .035 ? 2 : 1);
+  }
+  dispatches.sort((a, b) => a - b);
+  const lastArr = new Array(N + 2).fill(-1e9);
+  const now = (Date.now() + 9 * 3600e3) % 86400e3 / 1000 + (date === serviceToday() && new Date(Date.now() + 9 * 3600e3).getUTCHours() < 4 ? 86400 : 0);
+  const isToday = date === serviceToday();
+  const trips = [];
+  dispatches.forEach((dep, i) => {
+    let time = dep; const tt = {};
+    const v = d.plate + String(1000 + ((i * 7) % d.fleet) * 37 + (hashStr(d.routeId) % 30));
+    tt[1] = [Math.round(dep + (rng() - .5) * 60), 90];
+    lastArr[1] = dep;
+    for (let k = 2; k <= N; k++) {
+      let travel = segBase * cong(time) * Math.exp(gauss(rng) * .09);
+      if (rng() < .003) travel += 120 + rng() * 360;
+      let arrive = Math.max(time + travel, lastArr[k] + 25);
+      const hh = arrive - lastArr[k];
+      const dwell = 14 + Math.min(Math.max(hh / 60, 0), 40) * .5 * (cong(arrive) > 1.3 ? 1.2 : 1);
+      lastArr[k] = arrive;
+      tt[k] = [Math.round(arrive + (rng() - .5) * 40), 90];
+      time = arrive + dwell;
+    }
+    if (isToday) for (const k in tt) if (tt[k][0] > now) delete tt[k];
+    if (Object.keys(tt).length) trips.push({ id: v + '@' + Math.round(dep), v, t: tt });
+  });
+  return { date, poll: 180, trips };
+}
+
+/* ═══════════════ 상태와 데이터 로딩 ═══════════════ */
+const S = { mode: 'demo', index: null, routes: [], routeCache: {}, dayCache: {}, sel: { key: null, seq: null, date: null }, region: 'all', win: 'all', filter: 'all', override: null, rows: [], hlTrip: null, side: 'route' };
+const WINDOWS = [
+  { k: 'all', n: '전체', a: 0, b: 1e9 },
+  { k: 'early', n: '첫차~07시', a: 0, b: 7 * 3600 },
+  { k: 'am', n: '07~09시 출근', a: 7 * 3600, b: 9 * 3600 },
+  { k: 'mid', n: '09~18시', a: 9 * 3600, b: 18 * 3600 },
+  { k: 'pm', n: '18~20시 퇴근', a: 18 * 3600, b: 20 * 3600 },
+  { k: 'night', n: '20시~막차', a: 20 * 3600, b: 1e9 },
+];
+async function getJSON(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+async function loadIndex() {
+  try {
+    const idx = await getJSON('data/index.json');
+    if (idx && idx.routes && idx.routes.some(r => r.dates && r.dates.length)) { S.mode = 'live'; S.index = idx; S.routes = idx.routes; return; }
+  } catch (e) { /* 데이터 없음 → 데모 */ }
+  S.mode = 'demo'; S.index = demoBuild(); S.routes = S.index.routes;
+  for (const r of S.routes) S.routeCache[r.key] = r;
+}
+async function getRoute(key) {
+  if (S.routeCache[key]) return S.routeCache[key];
+  const meta = S.routes.find(r => r.key === key);
+  const info = await getJSON(`data/${meta.region}/${meta.routeId}/route.json`);
+  const r = { ...meta, ...info, key, dates: meta.dates };
+  S.routeCache[key] = r; return r;
+}
+async function getDay(key, date) {
+  const ck = key + '|' + date;
+  if (S.dayCache[ck]) return S.dayCache[ck];
+  const route = await getRoute(key);
+  let day;
+  if (S.mode === 'demo') day = demoSimulate(route, date);
+  else { try { day = await getJSON(`data/${route.region}/${route.routeId}/${date}.json`); } catch (e) { day = { date, trips: [] }; } }
+  S.dayCache[ck] = day; return day;
+}
+
+/* ═══════════════ 분석 ═══════════════ */
+function analyze(route, day, seq) {
+  const arr = [];
+  for (const tr of day.trips || []) { const v = tr.t[seq]; if (v) arr.push({ s: v[0], u: v[1], v: tr.v, id: tr.id }); }
+  arr.sort((a, b) => a.s - b.s);
+  let rows = arr.map((a, i) => {
+    const h = i ? a.s - arr[i - 1].s : null;
+    return { ...a, i: i + 1, h, P: plannedSec(route.headway, a.s) };
+  });
+  // 계획 배차간격 정보가 없으면 실제 간격의 중앙값을 기준으로
+  let fallback = null;
+  if (rows.some(r => r.h != null && !r.P)) {
+    fallback = quantile(rows.filter(r => r.h != null).map(r => r.h), .5);
+    rows.forEach(r => { if (!r.P) r.P = fallback; });
+  }
+  rows.forEach(r => { r.st = classify(r.h, r.P); r.d = r.h != null && r.P ? r.h - r.P : null; });
+  return { rows, fallback };
+}
+function stats(rows) {
+  const hs = rows.filter(r => r.h != null);
+  const n = rows.length;
+  if (!hs.length) return { n, k: 0, first: rows[0]?.s, last: rows[rows.length - 1]?.s };
+  const H = hs.map(r => r.h), Ps = hs.map(r => r.P);
+  const sum = H.reduce((a, b) => a + b, 0), mean = sum / H.length;
+  const sd = Math.sqrt(H.reduce((a, b) => a + (b - mean) ** 2, 0) / H.length);
+  const Pm = Ps.reduce((a, b) => a + b, 0) / Ps.length;
+  const awt = H.reduce((a, b) => a + b * b, 0) / (2 * sum);
+  const swt = Ps.reduce((a, b) => a + b * b, 0) / (2 * Ps.reduce((a, b) => a + b, 0));
+  const cnt = k => hs.filter(r => r.st === k).length;
+  const maxR = hs.reduce((m, r) => r.h > m.h ? r : m, hs[0]);
+  return { n, k: hs.length, mean, sd, cv: sd / mean, Pm, med: quantile(H, .5), ok: cnt('ok') / hs.length, bunch: cnt('bunch'), gap: cnt('gap'), short: cnt('short'), long: cnt('long'), max: maxR, ewt: awt - swt, awt, first: rows[0]?.s, last: rows[rows.length - 1]?.s, mad: hs.reduce((a, r) => a + Math.abs(r.d), 0) / hs.length };
+}
+const inWin = (s, w) => { const W = WINDOWS.find(x => x.k === w); const x = s >= 86400 ? s : s; return x >= W.a && x < W.b; };
+
+/* ═══════════════ 사이드: 노선/정류장 목록 ═══════════════ */
+function renderRouteList() {
+  const q = $('#routeQ').value.trim().toLowerCase();
+  const list = $('#routeList'); list.innerHTML = '';
+  const rs = S.routes.filter(r => (S.region === 'all' || r.region === S.region) &&
+    (!q || [r.name, r.label, r.start, r.end, r.area, r.typeName].join(' ').toLowerCase().includes(q)));
+  if (!rs.length) { list.innerHTML = '<div class="empty">조건에 맞는 노선이 없습니다</div>'; return; }
+  for (const r of rs) {
+    const b = el('button', { class: 'ritem' + (r.key === S.sel.key ? ' on' : '') });
+    b.innerHTML = `<span class="badge" style="background:${typeColor(r.typeName, r.name)}">${esc(r.name)}</span>
+      <span class="rmeta"><div class="t">${esc(r.start || '')} ↔ ${esc(r.end || '')}</div>
+      <div class="s">${regionName(r.region)}${r.area ? ' ' + esc(r.area) : ''} · ${esc(r.typeName || '')} · ${headwayText(r.headway)} · 기록 ${r.dates?.length || 0}일</div></span>`;
+    b.onclick = () => selectRoute(r.key);
+    list.appendChild(b);
+  }
+}
+async function renderStopList() {
+  const box = $('#stopList'); box.innerHTML = '';
+  if (!S.sel.key) { $('#stopsLabel').style.display = 'none'; $('#stopQ').style.display = 'none'; return; }
+  $('#stopsLabel').style.display = ''; $('#stopQ').style.display = '';
+  const r = await getRoute(S.sel.key);
+  const q = $('#stopQ').value.trim().toLowerCase();
+  const rc = typeColor(r.typeName, r.name);
+  for (const s of r.stops) {
+    if (q && !(String(s.name).toLowerCase().includes(q) || String(s.ars).includes(q))) continue;
+    const b = el('button', { class: 'stop' + (s.seq === S.sel.seq ? ' on' : ''), style: `--rc:${rc}` });
+    b.innerHTML = `<span class="sq">${s.seq}</span><span class="nm">${esc(s.name)}${s.turn ? '<span class="turn">회차</span>' : ''}</span><span class="ars">${esc(s.ars || '')}</span>`;
+    b.onclick = () => { S.sel.seq = s.seq; renderStopList(); update(); };
+    box.appendChild(b);
+  }
+  const on = box.querySelector('.stop.on');
+  if (on && !q) on.scrollIntoView({ block: 'nearest' });
+}
+async function selectRoute(key, seq = null, date = null) {
+  S.sel.key = key;
+  const r = await getRoute(key);
+  if (seq == null || !r.stops.some(s => s.seq === seq)) {
+    // 기본: 노선 앞쪽 1/4 지점(혼잡 구간)의 정류장
+    seq = r.stops[Math.max(1, Math.round(r.stops.length / 4)) - 1]?.seq ?? 1;
+  }
+  S.sel.seq = seq;
+  const dates = r.dates || [];
+  S.sel.date = date && dates.includes(date) ? date : (dates.includes(S.sel.date) ? S.sel.date : dates[dates.length - 1]);
+  if (S.mode === 'demo' && S.sel.date === serviceToday() && dates.length > 1 && !date) S.sel.date = dates[dates.length - 2];
+  $('#stopQ').value = '';
+  renderRouteList(); await renderStopList(); update();
+}
+
+/* 정류장으로 찾기 */
+let allStopsIdx = null;
+async function buildStopIndex() {
+  if (allStopsIdx) return allStopsIdx;
+  const map = new Map();
+  for (const meta of S.routes) {
+    let r; try { r = await getRoute(meta.key); } catch (e) { continue; }
+    for (const s of r.stops) {
+      const k = String(s.name).replace(/\s/g, '');
+      if (!map.has(k)) map.set(k, { name: s.name, ars: new Set(), hits: [] });
+      const g = map.get(k); if (s.ars) g.ars.add(s.ars);
+      g.hits.push({ key: r.key, name: r.name, typeName: r.typeName, seq: s.seq, region: r.region, dir: s.seq <= r.stops.findIndex(x => x.turn) + 1 ? '가는 방향' : '오는 방향' });
+    }
+  }
+  allStopsIdx = [...map.values()]; return allStopsIdx;
+}
+async function renderStopSearch() {
+  const q = $('#gStopQ').value.trim().toLowerCase().replace(/\s/g, '');
+  const box = $('#gStopRes');
+  if (!q) { box.innerHTML = '<div class="empty">정류장 이름을 입력하면, 수집 중인 노선 가운데 그 정류장을 지나는 노선을 보여 드립니다.</div>'; return; }
+  const idx = await buildStopIndex();
+  const res = idx.filter(g => g.name.toLowerCase().replace(/\s/g, '').includes(q) || [...g.ars].some(a => a.includes(q))).slice(0, 40);
+  if (!res.length) { box.innerHTML = '<div class="empty">수집 중인 노선에서 찾지 못했습니다</div>'; return; }
+  box.innerHTML = '';
+  for (const g of res) {
+    const d = el('div', { class: 'sres' });
+    d.innerHTML = `<div class="n">${esc(g.name)}</div><div class="a">${[...g.ars].map(esc).join(', ') || ''}</div>`;
+    const chips = el('div', { class: 'chips' });
+    for (const h of g.hits) {
+      const c = el('button', { class: 'chip' });
+      c.innerHTML = `<span class="badge sm" style="background:${typeColor(h.typeName, h.name)}">${esc(h.name)}</span><span>${h.seq}번째 · ${h.dir}</span>`;
+      c.onclick = () => { switchSide('route'); selectRoute(h.key, h.seq); };
+      chips.appendChild(c);
+    }
+    d.appendChild(chips); box.appendChild(d);
+  }
+}
+function switchSide(w) {
+  S.side = w;
+  $('#tabRoute').classList.toggle('on', w === 'route'); $('#tabStop').classList.toggle('on', w === 'stop');
+  $('#sideRoute').style.display = w === 'route' ? '' : 'none'; $('#sideStop').style.display = w === 'stop' ? '' : 'none';
+  if (w === 'stop') $('#gStopQ').focus();
+}
+
+/* ═══════════════ 메인 화면 갱신 ═══════════════ */
+let updating = 0;
+async function update() {
+  const my = ++updating;
+  if (!S.sel.key) return;
+  $('#main').classList.add('loading');
+  const route = await getRoute(S.sel.key);
+  const date = S.sel.date;
+  const stop = route.stops.find(s => s.seq === S.sel.seq) || route.stops[0];
+  const day = date ? await getDay(route.key, date) : { trips: [] };
+  if (my !== updating) return;
+  location.hash = `r=${encodeURIComponent(route.key)}&s=${stop.seq}&d=${date || ''}`;
+
+  // 머리말
+  $('#hTitle').innerHTML = `<span class="badge" style="background:${typeColor(route.typeName, route.name)}">${esc(route.name)}</span>
+    <span>${esc(stop.name)}</span><span class="muted" style="font-size:15px;font-weight:600">${stop.seq}번째 정류장${stop.ars ? ' · ' + esc(stop.ars) : ''}${stop.seq === 1 ? ' · 기점(출발)' : ''}</span>`;
+  $('#hSub').textContent = `${regionName(route.region)}${route.area ? ' ' + route.area : ''} ${route.typeName || ''} · ${route.start} ↔ ${route.end} · ${headwayText(route.headway)}${route.firstTime ? ` · 첫차 ${route.firstTime} 막차 ${route.lastTime || '-'}` : ''}`;
+  const dates = route.dates || [];
+  $('#dateIn').value = date || ''; $('#dateIn').min = dates[0] || ''; $('#dateIn').max = dates[dates.length - 1] || '';
+  $('#dow').textContent = date ? dowOf(date) : '';
+  $('#dow').style.color = date && dowOf(date) === '일' ? 'var(--gap)' : date && dowOf(date) === '토' ? 'var(--accent)' : '';
+  $('#prevDay').disabled = !date || dates.indexOf(date) <= 0;
+  $('#nextDay').disabled = !date || dates.indexOf(date) >= dates.length - 1;
+  $('#pollTxt').textContent = fmtDur(day.poll || S.index.poll_seconds || 180);
+
+  const { rows: all, fallback } = analyze(route, day, stop.seq);
+  $('#ovrNote').textContent = S.override ? '(직접 입력값 적용 중)' : fallback ? `(API에 배차정보가 없어 실제 간격 중앙값 ${fmtMin(fallback)}분 사용)` : `(${route.headway?.term ? 'API 배차간격' : 'API 첨두/비첨두 배차간격'})`;
+  const rows = all.filter(r => inWin(r.s, S.win));
+  S.rows = rows;
+  renderKpis(stats(rows), rows);
+  renderHeadwayChart(route, rows);
+  renderMarey(route, day, stop.seq);
+  renderTable(rows);
+  $('#main').classList.remove('loading');
+  renderDays(route, stop.seq, my);
+}
+
+function renderKpis(st, rows) {
+  const k = $('#kpis');
+  if (!st.n) { k.innerHTML = `<div class="card kpi" style="grid-column:1/-1"><div class="empty" style="padding:10px">이 날짜·시간대에는 이 정류장의 도착 기록이 없습니다.</div></div>`; return; }
+  const card = (key, val, desc, color = '') => `<div class="card kpi"><div class="k">${key}</div><div class="v" style="${color ? 'color:' + color : ''}">${val}</div><div class="d">${desc}</div></div>`;
+  const okPct = st.k ? Math.round(st.ok * 100) : null;
+  const okColor = okPct == null ? '' : okPct >= 70 ? 'var(--ok)' : okPct >= 50 ? 'var(--long)' : 'var(--gap)';
+  k.innerHTML =
+    card('도착 버스', `${st.n}<small>대</small>`, `${fmtT(st.first, false)} ~ ${fmtT(st.last, false)}`) +
+    card('계획 vs 실제 평균 간격', `${fmtMin(st.Pm)}<small>→</small>${fmtMin(st.mean)}<small>분</small>`, `중앙값 ${fmtMin(st.med)}분 · 평균 차이 ±${fmtDur(st.mad)}`) +
+    card('정상 간격 비율', okPct == null ? '-' : `${okPct}<small>%</small>`, '계획의 80~120% (±90초 허용)', okColor) +
+    card('몰림 / 공백', `${st.bunch}<small>회</small> / ${st.gap}<small>회</small>`, '몰림 &lt;50%, 공백 &gt;150%', st.bunch + st.gap ? 'var(--bunch)' : '') +
+    card('최대 간격', st.max ? fmtDur(st.max.h) : '-', st.max ? `${fmtT(st.max.s, false)} 도착 (계획 ${fmtMin(st.max.P)}분)` : '') +
+    card('추가 대기시간', st.k ? fmtDur(Math.max(0, st.ewt)) : '-', `불규칙 간격 때문에 승객이 더 기다린 평균 시간 · 변동계수 ${st.cv ? st.cv.toFixed(2) : '-'}`);
+}
+
+/* 배차간격 막대 차트 (SVG) */
+function renderHeadwayChart(route, rows) {
+  const box = $('#hwChart');
+  $('#hwLegend').innerHTML = Object.values(STATUS).map(s => `<span><i style="background:${s.hex}"></i>${s.name} <span class="muted">${s.desc}</span></span>`).join('') +
+    `<span><i style="background:transparent;border-top:2px dashed #16202E;height:0;border-radius:0;width:16px"></i>계획 배차간격</span><span><i style="background:#14915F22"></i>정상 범위</span>`;
+  const hs = rows.filter(r => r.h != null);
+  if (!hs.length) { box.innerHTML = '<div class="empty">표시할 간격이 없습니다</div>'; return; }
+  const W = 1000, H = 300, m = { l: 46, r: 14, t: 12, b: 30 };
+  const t0 = Math.floor((rows[0].s - 600) / 1800) * 1800, t1 = Math.ceil((rows[rows.length - 1].s + 600) / 1800) * 1800;
+  const Pmax = Math.max(...hs.map(r => r.P));
+  let ymax = Math.max(Pmax * 2, ...hs.map(r => r.h)) * 1.08; const cap = Pmax * 4.5; let capped = false;
+  if (ymax > cap) { ymax = cap; capped = true; }
+  const X = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r);
+  const Y = v => H - m.b - Math.min(v, ymax) / ymax * (H - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="배차간격 차트">`;
+  // y grid
+  const stepMin = ymax / 60 > 40 ? 10 : ymax / 60 > 18 ? 5 : ymax / 60 > 8 ? 2 : 1;
+  for (let v = 0; v <= ymax; v += stepMin * 60) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EDF0F4"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#8A94A6">${v / 60}분</text>`;
+  // x ticks
+  const span = t1 - t0, xstep = span > 12 * 3600 ? 7200 : span > 5 * 3600 ? 3600 : 1800;
+  for (let t = Math.ceil(t0 / xstep) * xstep; t <= t1; t += xstep) svg += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="#F3F5F8"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#8A94A6">${fmtT(t, false).replace('익일 ', '+')}</text>`;
+  // 계획 배차간격 band + line (분 단위 샘플)
+  let band = '', line = '';
+  for (let t = t0; t <= t1; t += 60) {
+    const P = plannedSec(route.headway, t) || hs[0].P; if (!P) continue;
+    band += `${X(t)},${Y(P * 1.2)} `; line += `${line ? 'L' : 'M'}${X(t)},${Y(P)} `;
+  }
+  let bandLow = ''; for (let t = t1; t >= t0; t -= 60) { const P = plannedSec(route.headway, t) || hs[0].P; if (P) bandLow += `${X(t)},${Y(P * .8)} `; }
+  svg += `<polygon points="${band}${bandLow}" fill="#14915F" fill-opacity=".1"/>`;
+  // bars
+  const bw = Math.max(2, Math.min(9, (W - m.l - m.r) / hs.length * .6));
+  for (const r of hs) {
+    const c = STATUS[r.st].hex, x = X(r.s), y = Y(r.h);
+    svg += `<rect data-i="${r.i}" x="${x - bw / 2}" y="${y}" width="${bw}" height="${H - m.b - y}" rx="${Math.min(2, bw / 2)}" fill="${c}" opacity="${S.hlTrip && S.hlTrip !== r.id ? .35 : .92}"/>`;
+    if (capped && r.h > ymax) svg += `<text x="${x}" y="${m.t + 9}" text-anchor="middle" font-size="10" fill="${c}">▲</text>`;
+  }
+  svg += `<path d="${line}" fill="none" stroke="#16202E" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="#C9D1DD"/></svg>`;
+  box.innerHTML = svg;
+  box.querySelectorAll('rect[data-i]').forEach(rc => {
+    const r = rows.find(x => x.i === +rc.dataset.i);
+    rc.addEventListener('mousemove', e => showTip(e, `<b>${fmtT(r.s)}</b> 도착 · ${esc(r.v)}<br>앞 버스와 간격 <b>${fmtDur(r.h)}</b><br>계획 ${fmtDur(r.P)} → ${fmtDur(r.d, true)} (${STATUS[r.st].name})`));
+    rc.addEventListener('mouseleave', hideTip);
+    rc.addEventListener('click', () => highlightTrip(r.id));
+  });
+}
+function showTip(e, html) { const t = $('#tip'); t.innerHTML = html; t.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - 270); t.style.left = x + 'px'; t.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { $('#tip').style.display = 'none'; }
+
+/* 운행 다이어그램 (Canvas) */
+let mareyCtx = null;
+function renderMarey(route, day, seq) {
+  const cv = $('#marey'), dpr = devicePixelRatio || 1;
+  const Wc = cv.clientWidth || 900, Hc = Math.max(360, Math.min(560, route.stops.length * 9 + 60));
+  cv.width = Wc * dpr; cv.height = Hc * dpr; cv.style.height = Hc + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
+  const N = route.stops.length, m = { l: 120, r: 14, t: 10, b: 26 };
+  const W = WINDOWS.find(w => w.k === S.win);
+  const trips = (day.trips || []).filter(tr => Object.values(tr.t).some(v => v[0] >= W.a && v[0] < W.b));
+  if (!trips.length) { g.fillStyle = '#8A94A6'; g.font = '14px Pretendard Variable, sans-serif'; g.textAlign = 'center'; g.fillText('표시할 운행이 없습니다', Wc / 2, Hc / 2); mareyCtx = null; return; }
+  let t0 = Infinity, t1 = -Infinity;
+  for (const tr of trips) for (const v of Object.values(tr.t)) { if (v[0] >= W.a - 3600 && v[0] < W.b + 3600) { t0 = Math.min(t0, v[0]); t1 = Math.max(t1, v[0]); } }
+  t0 = Math.max(t0, W.a === 0 ? t0 : W.a); t1 = Math.min(t1, W.b >= 1e9 ? t1 : W.b);
+  t0 = Math.floor(t0 / 1800) * 1800; t1 = Math.ceil(t1 / 1800) * 1800;
+  const X = t => m.l + (t - t0) / (t1 - t0) * (Wc - m.l - m.r);
+  const Y = s => m.t + (s - 1) / (N - 1) * (Hc - m.t - m.b);
+  g.font = '11px Pretendard Variable, sans-serif';
+  // 시간 눈금
+  const span = t1 - t0, xstep = span > 12 * 3600 ? 7200 : span > 5 * 3600 ? 3600 : 1800;
+  g.textAlign = 'center';
+  for (let t = Math.ceil(t0 / xstep) * xstep; t <= t1; t += xstep) { g.strokeStyle = '#EEF1F5'; g.beginPath(); g.moveTo(X(t), m.t); g.lineTo(X(t), Hc - m.b); g.stroke(); g.fillStyle = '#8A94A6'; g.fillText(fmtT(t, false).replace('익일 ', '+'), X(t), Hc - 8); }
+  // 정류장 라벨
+  g.textAlign = 'right';
+  const every = Math.ceil(N / 22); let lastY = -99;
+  const selY = Y(seq);
+  route.stops.forEach(s => {
+    const isSel = s.seq === seq;
+    const want = isSel || s.turn || s.seq === 1 || s.seq === N || s.seq % every === 0;
+    if (want && (isSel || (Y(s.seq) - lastY >= 12 && Math.abs(Y(s.seq) - selY) >= 12))) {
+      lastY = Y(s.seq);
+      g.fillStyle = isSel ? '#2357D9' : s.turn ? '#B25E00' : '#8A94A6';
+      g.font = (isSel ? '700 ' : '') + '11px Pretendard Variable, sans-serif';
+      const nm = s.name.length > 9 ? s.name.slice(0, 9) + '…' : s.name;
+      g.fillText(nm, m.l - 8, Y(s.seq) + 4);
+    }
+    if (s.turn) { g.strokeStyle = '#F2C79A'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(m.l, Y(s.seq)); g.lineTo(Wc - m.r, Y(s.seq)); g.stroke(); g.setLineDash([]); }
+  });
+  // 선택 정류장
+  g.fillStyle = 'rgba(35,87,217,.08)'; g.fillRect(m.l, Y(seq) - 5, Wc - m.l - m.r, 10);
+  g.strokeStyle = '#2357D9'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(m.l, Y(seq)); g.lineTo(Wc - m.r, Y(seq)); g.stroke();
+  // 운행선
+  g.save(); g.beginPath(); g.rect(m.l, m.t - 4, Wc - m.l - m.r, Hc - m.t - m.b + 8); g.clip();
+  const stOf = new Map(S.rows.map(r => [r.id, r.st]));
+  for (const tr of trips) {
+    const pts = Object.entries(tr.t).map(([k, v]) => [+k, v[0]]).sort((a, b) => a[0] - b[0]);
+    const hl = S.hlTrip === tr.id;
+    g.strokeStyle = hl ? '#16202E' : S.hlTrip ? 'rgba(90,107,130,.18)' : 'rgba(70,88,115,.45)';
+    g.lineWidth = hl ? 2.4 : 1;
+    g.beginPath(); pts.forEach(([s, t], i) => { const x = X(t), y = Y(s); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    const at = tr.t[seq];
+    if (at && stOf.has(tr.id)) { const st = stOf.get(tr.id); g.fillStyle = st ? STATUS[st].hex : '#5B6B82'; g.beginPath(); g.arc(X(at[0]), Y(seq), hl ? 5 : 3.4, 0, Math.PI * 2); g.fill(); }
+  }
+  g.restore();
+  mareyCtx = { X, Y, trips, m, Wc, Hc, t0, t1, N, route };
+}
+$('#marey').addEventListener('mousemove', e => {
+  if (!mareyCtx) return;
+  const rect = e.target.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const { X, Y, trips, route } = mareyCtx;
+  let best = null, bd = 9;
+  for (const tr of trips) for (const [k, v] of Object.entries(tr.t)) { const d = Math.hypot(X(v[0]) - mx, Y(+k) - my); if (d < bd) { bd = d; best = { tr, k: +k, v }; } }
+  if (best) { const s = route.stops.find(x => x.seq === best.k); showTip(e, `<b>${esc(best.tr.v)}</b><br>${best.k}. ${esc(s?.name)}<br>${fmtT(best.v[0])} (±${best.v[1]}초)`); e.target.style.cursor = 'pointer'; e.target._hit = best.tr.id; }
+  else { hideTip(); e.target.style.cursor = ''; e.target._hit = null; }
+});
+$('#marey').addEventListener('mouseleave', hideTip);
+$('#marey').addEventListener('click', e => { if (e.target._hit) highlightTrip(e.target._hit); });
+function highlightTrip(id) { S.hlTrip = S.hlTrip === id ? null : id; update(); }
+
+/* 도착 기록 표 */
+function renderTable(rows) {
+  const counts = { all: rows.length }; for (const k in STATUS) counts[k] = rows.filter(r => r.st === k).length;
+  const f = $('#stFilter'); f.innerHTML = '';
+  for (const k of ['all', 'bunch', 'gap', 'ok']) {
+    const b = el('button', { class: S.filter === k ? 'on' : '' }, `${k === 'all' ? '전체' : STATUS[k].name} ${counts[k]}`);
+    b.onclick = () => { S.filter = k; renderTable(S.rows); }; f.appendChild(b);
+  }
+  const vis = rows.filter(r => S.filter === 'all' || r.st === S.filter);
+  $('#tblHint').textContent = `${vis.length}건`;
+  const t = $('#arrTbl');
+  t.innerHTML = `<thead><tr><th>#</th><th>차량번호</th><th>${S.sel.seq === 1 ? '출발' : '도착'} 시각(추정)</th><th>앞 버스와 간격</th><th>계획 간격</th><th>차이</th><th>상태</th></tr></thead>`;
+  const tb = el('tbody');
+  for (const r of vis) {
+    const tr = el('tr', { class: S.hlTrip === r.id ? 'hl' : '' });
+    const st = r.st ? `<span class="st" style="background:${STATUS[r.st].hex}1A;color:${STATUS[r.st].hex}">${STATUS[r.st].name}</span>` : '<span class="muted">첫 관측</span>';
+    tr.innerHTML = `<td class="muted">${r.i}</td><td>${esc(r.v)}</td><td><b>${fmtT(r.s)}</b> <span class="muted">±${r.u}초</span></td><td>${fmtDur(r.h)}</td><td class="muted">${fmtDur(r.P)}</td>
+      <td class="${r.d > 0 ? 'diff-p' : r.d < 0 ? 'diff-m' : ''}">${r.d == null ? '-' : fmtDur(r.d, true)}</td><td>${st}</td>`;
+    tr.style.cursor = 'pointer'; tr.onclick = () => highlightTrip(r.id);
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb);
+}
+$('#csvBtn').onclick = async () => {
+  const route = await getRoute(S.sel.key); const stop = route.stops.find(s => s.seq === S.sel.seq);
+  const head = ['날짜', '노선', '정류장순번', '정류장', 'ARS', '순번', '차량번호', '도착시각(추정)', '오차(초)', '앞버스간격(초)', '계획간격(초)', '차이(초)', '상태'];
+  const lines = [head.join(',')].concat(S.rows.map(r => [S.sel.date, route.name, stop.seq, `"${stop.name}"`, stop.ars, r.i, r.v, fmtT(r.s), r.u, r.h ?? '', Math.round(r.P ?? 0), r.d == null ? '' : Math.round(r.d), r.st ? STATUS[r.st].name : ''].join(',')));
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: `${route.name}_${stop.seq}_${S.sel.date}.csv` }); a.click();
+};
+
+/* 일자별 비교 */
+async function renderDays(route, seq, my) {
+  const dates = (route.dates || []).slice(-14);
+  const res = [];
+  for (const d of dates) {
+    const day = await getDay(route.key, d);
+    if (my !== updating) return;
+    const { rows } = analyze(route, day, seq);
+    res.push({ d, st: stats(rows.filter(r => inWin(r.s, S.win))) });
+  }
+  const t = $('#dayTbl');
+  t.innerHTML = `<thead><tr><th>날짜</th><th>도착</th><th>평균 간격</th><th>정상 비율</th><th>몰림</th><th>공백</th><th>최대 간격</th></tr></thead>`;
+  const tb = el('tbody');
+  for (const { d, st } of [...res].reverse()) {
+    const tr = el('tr', { class: d === S.sel.date ? 'hl' : '' });
+    const ok = st.k ? Math.round(st.ok * 100) : null;
+    const dw = dowOf(d);
+    tr.innerHTML = `<td class="click"><b>${d.slice(5).replace('-', '.')}</b> <span style="color:${dw === '일' ? 'var(--gap)' : dw === '토' ? 'var(--accent)' : 'var(--ink3)'}">${dw}</span></td><td>${st.n || 0}</td>
+      <td>${st.k ? fmtMin(st.mean) + '분' : '-'} <span class="muted">/ ${st.k ? fmtMin(st.Pm) : '-'}</span></td>
+      <td>${ok == null ? '-' : `<div style="display:flex;align-items:center;gap:6px"><div class="mini"><span style="width:${ok}%;background:${ok >= 70 ? 'var(--ok)' : ok >= 50 ? 'var(--long)' : 'var(--gap)'}"></span></div>${ok}%</div>`}</td>
+      <td style="color:${st.bunch ? 'var(--bunch)' : ''}">${st.k ? st.bunch : '-'}</td><td style="color:${st.gap ? 'var(--gap)' : ''}">${st.k ? st.gap : '-'}</td><td>${st.max ? fmtDur(st.max.h) : '-'}</td>`;
+    tr.onclick = () => { S.sel.date = d; update(); };
+    tr.style.cursor = 'pointer';
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb);
+  // 막대 차트: 날짜별 평균 간격(막대) + 계획(점선) + 정상 비율(선)
+  const box = $('#dayChart');
+  const ok = res.filter(r => r.st.k);
+  if (!ok.length) { box.innerHTML = '<div class="empty">비교할 기록이 없습니다</div>'; return; }
+  const W = 560, H = 300, m = { l: 40, r: 40, t: 18, b: 34 };
+  const ymax = Math.max(...ok.map(r => Math.max(r.st.mean, r.st.Pm, r.st.mean + r.st.sd))) * 1.12;
+  const bw = (W - m.l - m.r) / res.length;
+  const Y = v => H - m.b - v / ymax * (H - m.t - m.b), Y2 = p => H - m.b - p * (H - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+  const step = ymax / 60 > 20 ? 5 : ymax / 60 > 8 ? 2 : 1;
+  for (let v = 0; v <= ymax; v += step * 60) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EDF0F4"/><text x="${m.l - 6}" y="${Y(v) + 4}" font-size="10.5" text-anchor="end" fill="#8A94A6">${v / 60}분</text>`;
+  for (const p of [0, .5, 1]) svg += `<text x="${W - m.r + 6}" y="${Y2(p) + 4}" font-size="10.5" fill="#14915F">${p * 100}%</text>`;
+  let okLine = '';
+  res.forEach((r, i) => {
+    const cx = m.l + bw * (i + .5);
+    if (r.st.k) {
+      const sel = r.d === S.sel.date;
+      svg += `<rect x="${cx - bw * .3}" y="${Y(r.st.mean)}" width="${bw * .6}" height="${H - m.b - Y(r.st.mean)}" rx="3" fill="${sel ? '#2357D9' : '#A9BCE8'}"/>`;
+      svg += `<line x1="${cx}" x2="${cx}" y1="${Y(r.st.mean + r.st.sd)}" y2="${Y(Math.max(0, r.st.mean - r.st.sd))}" stroke="#16202E" stroke-opacity=".35"/>`;
+      svg += `<line x1="${cx - bw * .42}" x2="${cx + bw * .42}" y1="${Y(r.st.Pm)}" y2="${Y(r.st.Pm)}" stroke="#16202E" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+      okLine += `${okLine ? 'L' : 'M'}${cx},${Y2(r.st.ok)} `;
+    }
+    const dw = dowOf(r.d);
+    svg += `<text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="10.5" fill="#4A5568">${+r.d.slice(8)}</text><text x="${cx}" y="${H - 5}" text-anchor="middle" font-size="10" fill="${dw === '일' ? '#D93B3F' : dw === '토' ? '#2357D9' : '#8A94A6'}">${dw}</text>`;
+  });
+  svg += `<path d="${okLine}" fill="none" stroke="#14915F" stroke-width="2"/>`;
+  res.forEach((r, i) => { if (r.st.k) svg += `<circle cx="${m.l + bw * (i + .5)}" cy="${Y2(r.st.ok)}" r="3.2" fill="#fff" stroke="#14915F" stroke-width="2"/>`; });
+  svg += `</svg><div class="legend" style="margin-top:4px"><span><i style="background:#A9BCE8"></i>실제 평균 간격(세로선 ±표준편차)</span><span><i style="background:transparent;border-top:2px dashed #16202E;height:0;border-radius:0;width:14px"></i>계획</span><span><i style="background:#14915F;height:3px"></i>정상 비율</span></div>`;
+  box.innerHTML = svg;
+}
+
+/* ═══════════════ 이벤트 ═══════════════ */
+$('#tabRoute').onclick = () => switchSide('route');
+$('#tabStop').onclick = () => switchSide('stop');
+$('#routeQ').oninput = renderRouteList;
+$('#stopQ').oninput = renderStopList;
+$('#gStopQ').oninput = renderStopSearch;
+$('#regionSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.region = b.dataset.r; $('#regionSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderRouteList(); };
+$('#dateIn').onchange = async e => {
+  const route = await getRoute(S.sel.key); const v = e.target.value;
+  if ((route.dates || []).includes(v)) { S.sel.date = v; update(); }
+  else { const near = (route.dates || []).reduce((a, d) => Math.abs(new Date(d) - new Date(v)) < Math.abs(new Date(a) - new Date(v)) ? d : a, route.dates[0]); S.sel.date = near; update(); }
+};
+$('#prevDay').onclick = async () => { const r = await getRoute(S.sel.key); const i = r.dates.indexOf(S.sel.date); if (i > 0) { S.sel.date = r.dates[i - 1]; update(); } };
+$('#nextDay').onclick = async () => { const r = await getRoute(S.sel.key); const i = r.dates.indexOf(S.sel.date); if (i < r.dates.length - 1) { S.sel.date = r.dates[i + 1]; update(); } };
+$('#ovrIn').oninput = e => { const v = parseFloat(e.target.value); S.override = v > 0 ? v : null; update(); };
+$('#openGuide').onclick = () => $('#guide').classList.add('on');
+$('#closeGuide').onclick = () => $('#guide').classList.remove('on');
+$('#guide').onclick = e => { if (e.target.id === 'guide') $('#guide').classList.remove('on'); };
+function calc() {
+  const p = +$('#cPoll').value || 180, n = +$('#cN').value || 1, h = +$('#cH').value || 20.5;
+  const per = Math.floor(h * 3600 / p), tot = per * n;
+  $('#cOut').innerHTML = `노선 1개당 하루 <b>${per.toLocaleString()}회</b> × ${n}개 = <b style="color:${tot > 1000 ? 'var(--gap)' : 'var(--ok)'}">${tot.toLocaleString()}회</b> (개발계정 한도 1,000회 ${tot > 1000 ? '초과 → 간격을 늘리거나 운영계정 신청' : '이내'}) · 도착 시각 오차 약 ±${Math.round(p / 2)}초`;
+}
+['#cPoll', '#cN', '#cH'].forEach(s => $(s).oninput = calc);
+addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(update, 200); });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#guide').classList.remove('on'); });
+
+/* ═══════════════ 시작 ═══════════════ */
+(async function init() {
+  WINDOWS.forEach(w => { const c = el('button', { class: 'chip' + (w.k === S.win ? ' on' : '') }, w.n); c.onclick = () => { S.win = w.k; document.querySelectorAll('#winChips .chip').forEach(x => x.classList.toggle('on', x === c)); update(); }; $('#winChips').appendChild(c); });
+  await loadIndex();
+  calc();
+  if (S.mode === 'live') {
+    $('#modePill').className = 'pill live'; $('#modePill').textContent = '● 실데이터';
+    $('#updated').textContent = S.index.generated ? '최근 수집 ' + S.index.generated.replace('T', ' ').slice(0, 16) : '';
+  } else {
+    $('#demoBar').style.display = '';
+  }
+  renderRouteList();
+  const h = Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(x => x.split('=').map(decodeURIComponent)));
+  const first = S.routes.find(r => r.key === h.r) || S.routes[0];
+  if (first) await selectRoute(first.key, h.s ? +h.s : null, h.d || null);
+})();
+</script>
+</body>
+</html>
